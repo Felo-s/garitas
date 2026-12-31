@@ -8,6 +8,19 @@ updates:
     groups:
       minor-y-parches:
         update-types: ["minor", "patch"]
+    # Los saltos mayores de estas dependencias rompen la compatibilidad
+    # actual (typescript-eslint 8, Node 22). Se revisan a mano.
+    ignore:
+      - dependency-name: "eslint"
+        update-types: ["version-update:semver-major"]
+      - dependency-name: "@eslint/js"
+        update-types: ["version-update:semver-major"]
+      - dependency-name: "eslint-plugin-security"
+        update-types: ["version-update:semver-major"]
+      - dependency-name: "typescript"
+        update-types: ["version-update:semver-major"]
+      - dependency-name: "lefthook"
+        update-types: ["version-update:semver-major"]
 
   - package-ecosystem: github-actions
     directory: "/"
