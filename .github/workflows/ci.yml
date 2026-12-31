@@ -19,24 +19,33 @@ jobs:
         with:
           persist-credentials: false
 
-      - uses: actions/setup-node@v4
+      # Los pasos de Node solo corren cuando ya existe el código de la app
+      # (package.json y package-lock.json). Mientras tanto, el job termina en verde.
+      - name: Preparar Node
+        if: hashFiles('package-lock.json') != ''
+        uses: actions/setup-node@v4
         with:
           node-version: 20
           cache: npm
 
       - name: Instalar dependencias
+        if: hashFiles('package-lock.json') != ''
         run: npm ci
 
       - name: Lint
+        if: hashFiles('package-lock.json') != ''
         run: npm run lint --if-present
 
       - name: Tipos de TypeScript
+        if: hashFiles('package-lock.json') != ''
         run: npx tsc --noEmit
 
       - name: Pruebas
+        if: hashFiles('package-lock.json') != ''
         run: npm test --if-present
 
       - name: Auditoría de dependencias de producción
+        if: hashFiles('package-lock.json') != ''
         run: npm audit --omit=dev --audit-level=high
 
   secretos:
