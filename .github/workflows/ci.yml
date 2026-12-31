@@ -86,3 +86,56 @@ jobs:
           queries: security-and-quality
 
       - uses: github/codeql-action/analyze@v3
+
+  resumen:
+    name: Resumen en el PR
+    if: always() && github.event_name == 'pull_request'
+    needs: [calidad, secretos, codeql]
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      pull-requests: write
+    steps:
+      - uses: actions/github-script@v7
+        env:
+          RESULTADOS: ${{ toJSON(needs) }}
+        with:
+          script: |
+            const needs = JSON.parse(process.env.RESULTADOS);
+            const nombres = {
+              calidad: "Lint, pruebas y auditoría",
+              secretos: "Escaneo de secretos",
+              codeql: "Análisis estático (CodeQL)",
+            };
+            const iconos = { success: "✅", failure: "❌", cancelled: "⚪", skipped: "⏭️" };
+            const claves = Object.keys(nombres);
+            const filas = claves.map(k => {
+              const r = needs[k]?.result ?? "skipped";
+              return `| ${nombres[k]} | ${iconos[r] ?? "❔"} ${r} |`;
+            }).join("\n");
+            const todoOk = claves.every(k => needs[k]?.result === "success");
+            const encabezado = todoOk
+              ? "🟢 **Todos los checks pasaron.**"
+              : "🔴 **Hay checks con problemas.** Revisa los jobs marcados antes de mergear.";
+            const marca = "<!-- resumen-seguridad -->";
+            const cuerpo = [
+              marca,
+              "## 🛡️ Resumen de seguridad",
+              "",
+              encabezado,
+              "",
+              "| Check | Resultado |",
+              "|---|---|",
+              filas,
+              "",
+              `_Actualizado en \`${context.sha.slice(0, 7)}\`._`,
+            ].join("\n");
+            const { owner, repo } = context.repo;
+            const issue_number = context.issue.number;
+            const comentarios = await github.paginate(github.rest.issues.listComments, { owner, repo, issue_number });
+            const previo = comentarios.find(c => c.body && c.body.includes(marca));
+            if (previo) {
+              await github.rest.issues.updateComment({ owner, repo, comment_id: previo.id, body: cuerpo });
+            } else {
+              await github.rest.issues.createComment({ owner, repo, issue_number, body: cuerpo });
+            }
