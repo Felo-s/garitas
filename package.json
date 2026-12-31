@@ -12,7 +12,10 @@
     "validate:commit": "npm run lint && npm run format:check && npm run typecheck && npm test && npm run check:commit",
     "hooks:install": "lefthook install",
     "check:commit": "lefthook run pre-commit",
-    "pre-commit": "npm run check:commit"
+    "pre-commit": "npm run check:commit",
+    "start": "expo start",
+    "android": "expo start --android",
+    "ios": "expo start --ios"
   },
   "devDependencies": {
     "@eslint/js": "^10.0.1",
@@ -24,6 +27,14 @@
     "prettier": "^3.0.0",
     "ts-jest": "^29.4.16",
     "typescript": "^5.9.3",
-    "typescript-eslint": "^8.0.0"
+    "typescript-eslint": "^8.0.0",
+    "@types/react": "~19.3.0"
+  },
+  "main": "index.ts",
+  "dependencies": {
+    "expo": "~58.1.5",
+    "expo-status-bar": "~58.0.6",
+    "react": "19.3.0",
+    "react-native": "0.88.2"
   }
 }
