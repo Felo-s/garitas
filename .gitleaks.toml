@@ -1,0 +1,14 @@
+# Configuración de gitleaks. Usa las reglas por defecto y solo agrega
+# excepciones explícitas para falsos positivos conocidos.
+
+title = "gitleaks - Garitas"
+
+[extend]
+useDefault = true
+
+[allowlist]
+description = "Archivos generados que no contienen secretos"
+paths = [
+  '''package-lock\.json''',
+  '''yarn\.lock''',
+]

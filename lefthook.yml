@@ -1,0 +1,21 @@
+# Hooks de Git con Lefthook. Instalar una vez: `npx lefthook install`
+# Requiere gitleaks instalado localmente: https://github.com/gitleaks/gitleaks
+
+pre-commit:
+  parallel: true
+  commands:
+    secretos:
+      run: gitleaks protect --staged --redact --verbose
+    eslint:
+      glob: "*.{ts,tsx,js,jsx}"
+      run: npx eslint --max-warnings=0 {staged_files}
+    prettier:
+      glob: "*.{ts,tsx,js,jsx,json,md}"
+      run: npx prettier --check {staged_files}
+
+pre-push:
+  commands:
+    pruebas:
+      run: npm test --silent
+    auditoria:
+      run: npm audit --omit=dev --audit-level=high

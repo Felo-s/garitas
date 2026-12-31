@@ -1,0 +1,22 @@
+{
+  "name": "garitas",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Tiempos de espera en garitas, con publicidad discreta.",
+  "scripts": {
+    "lint": "eslint .",
+    "format": "prettier --write .",
+    "format:check": "prettier --check .",
+    "typecheck": "tsc --noEmit",
+    "test": "echo \"Pruebas pendientes: se agregarán con el parser del RSS\" && exit 0"
+  },
+  "devDependencies": {
+    "@eslint/js": "^9.0.0",
+    "eslint": "^9.0.0",
+    "eslint-plugin-security": "^3.0.0",
+    "lefthook": "^1.6.0",
+    "prettier": "^3.0.0",
+    "typescript": "^5.4.0",
+    "typescript-eslint": "^8.0.0"
+  }
+}

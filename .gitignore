@@ -1,0 +1,26 @@
+# Dependencias y builds
+node_modules/
+.expo/
+dist/
+web-build/
+*.log
+
+# Secretos y variables de entorno
+.env
+.env.*
+!.env.example
+
+# Llaves de firma y credenciales de plataforma
+*.keystore
+*.jks
+*.p8
+*.p12
+*.mobileprovision
+google-services.json
+GoogleService-Info.plist
+service-account*.json
+
+# Editores y sistema
+.DS_Store
+.vscode/
+.idea/

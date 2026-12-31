@@ -1,0 +1,144 @@
+# CI de seguridad y calidad. Se ejecuta en cada PR y en cada push a main.
+name: CI
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+# Permisos mínimos por defecto; cada job pide solo lo que necesita.
+permissions:
+  contents: read
+
+jobs:
+  calidad:
+    name: Lint, pruebas y auditoría
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+
+      # Los pasos de Node solo corren cuando ya existe el código de la app
+      # (package.json y package-lock.json). Mientras tanto, el job termina en verde.
+      - name: Preparar Node
+        if: hashFiles('package-lock.json') != ''
+        uses: actions/setup-node@v4
+        with:
+          node-version: 20
+          cache: npm
+
+      - name: Instalar dependencias
+        if: hashFiles('package-lock.json') != ''
+        run: npm ci
+
+      - name: Lint
+        if: hashFiles('package-lock.json') != ''
+        run: npm run lint --if-present
+
+      - name: Tipos de TypeScript
+        if: hashFiles('package-lock.json') != ''
+        run: npx tsc --noEmit
+
+      - name: Pruebas
+        if: hashFiles('package-lock.json') != ''
+        run: npm test --if-present
+
+      - name: Auditoría de dependencias de producción
+        if: hashFiles('package-lock.json') != ''
+        run: npm audit --omit=dev --audit-level=high
+
+  secretos:
+    name: Escaneo de secretos
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+
+      - name: Instalar gitleaks (binario gratuito)
+        env:
+          GITLEAKS_VERSION: "8.18.4"
+        run: |
+          curl -sSfL -o gitleaks.tar.gz \
+            "https://github.com/gitleaks/gitleaks/releases/download/v${GITLEAKS_VERSION}/gitleaks_${GITLEAKS_VERSION}_linux_x64.tar.gz"
+          tar -xzf gitleaks.tar.gz gitleaks
+          sudo mv gitleaks /usr/local/bin/gitleaks
+
+      - name: Escanear secretos en el historial
+        run: gitleaks detect --source . --redact --verbose
+
+  codeql:
+    name: Análisis estático (CodeQL)
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      security-events: write
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+
+      # CodeQL necesita código en src/; sin archivos fuente el job se omite.
+      - uses: github/codeql-action/init@v3
+        if: hashFiles('src/**/*.ts', 'src/**/*.tsx', 'src/**/*.js', 'src/**/*.jsx') != ''
+        with:
+          languages: javascript-typescript
+          queries: security-and-quality
+
+      - uses: github/codeql-action/analyze@v3
+        if: hashFiles('src/**/*.ts', 'src/**/*.tsx', 'src/**/*.js', 'src/**/*.jsx') != ''
+
+  resumen:
+    name: Resumen en el PR
+    if: always() && github.event_name == 'pull_request'
+    needs: [calidad, secretos, codeql]
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      pull-requests: write
+    steps:
+      - uses: actions/github-script@v7
+        env:
+          RESULTADOS: ${{ toJSON(needs) }}
+        with:
+          script: |
+            const needs = JSON.parse(process.env.RESULTADOS);
+            const nombres = {
+              calidad: "Lint, pruebas y auditoría",
+              secretos: "Escaneo de secretos",
+              codeql: "Análisis estático (CodeQL)",
+            };
+            const iconos = { success: "✅", failure: "❌", cancelled: "⚪", skipped: "⏭️" };
+            const claves = Object.keys(nombres);
+            const filas = claves.map(k => {
+              const r = needs[k]?.result ?? "skipped";
+              return `| ${nombres[k]} | ${iconos[r] ?? "❔"} ${r} |`;
+            }).join("\n");
+            const todoOk = claves.every(k => needs[k]?.result === "success");
+            const encabezado = todoOk
+              ? "🟢 **Todos los checks pasaron.**"
+              : "🔴 **Hay checks con problemas.** Revisa los jobs marcados antes de mergear.";
+            const marca = "<!-- resumen-seguridad -->";
+            const cuerpo = [
+              marca,
+              "## 🛡️ Resumen de seguridad",
+              "",
+              encabezado,
+              "",
+              "| Check | Resultado |",
+              "|---|---|",
+              filas,
+              "",
+              `_Actualizado en \`${context.sha.slice(0, 7)}\`._`,
+            ].join("\n");
+            const { owner, repo } = context.repo;
+            const issue_number = context.issue.number;
+            const comentarios = await github.paginate(github.rest.issues.listComments, { owner, repo, issue_number });
+            const previo = comentarios.find(c => c.body && c.body.includes(marca));
+            if (previo) {
+              await github.rest.issues.updateComment({ owner, repo, comment_id: previo.id, body: cuerpo });
+            } else {
+              await github.rest.issues.createComment({ owner, repo, issue_number, body: cuerpo });
+            }
