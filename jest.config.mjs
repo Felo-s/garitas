@@ -1,5 +1,5 @@
 /** Configuración de Jest para la lógica pura (domain y services). */
-module.exports = {
+export default {
   preset: "ts-jest",
   testEnvironment: "node",
   roots: ["<rootDir>/tests"],

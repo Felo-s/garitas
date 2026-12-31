@@ -1,19 +1,26 @@
 // Pruebas del adaptador RSS de CBP (TR-01).
-// Solo cubren lo que el script de referencia (scripts/garitas_mexicali.py) confirma.
-// La extracción de minutos por carril queda pendiente hasta tener una muestra real del feed.
-// El XML de estas pruebas es sintético: sigue la forma que usa el script, no es una copia del feed.
+// Usa una muestra real del feed (tests/fixtures/calexico-east-rss.xml).
+// La extracción de minutos por carril queda pendiente: la muestra tiene todos los carriles cerrados o en N/A.
 
-import { limpiarXml, extraerItems, quitarHtml } from "../../../src/services/tiempos/adaptadores/rss-cbp";
+import { readFileSync } from "fs";
+import {
+  limpiarXml,
+  extraerItems,
+  quitarHtml,
+} from "../../../src/services/tiempos/adaptadores/rss-cbp";
+
+// Ruta literal relativa a la raíz del repo: Jest se ejecuta desde ahí.
+const muestra = readFileSync("tests/fixtures/calexico-east-rss.xml", "utf-8");
 
 describe("limpiarXml", () => {
   it("corrige la barra invertida suelta antes de </channel>", () => {
-    const entrada = "<rss><channel><item></item><\\channel></rss>";
-    expect(limpiarXml(entrada)).toBe("<rss><channel><item></item></channel></rss>");
+    expect(limpiarXml("<rss><channel><item></item><\\channel></rss>")).toBe(
+      "<rss><channel><item></item></channel></rss>",
+    );
   });
 
   it("corrige también la variante <\\/channel>", () => {
-    const entrada = "<rss><channel><\\/channel></rss>";
-    expect(limpiarXml(entrada)).toBe("<rss><channel></channel></rss>");
+    expect(limpiarXml("<rss><channel><\\/channel></rss>")).toBe("<rss><channel></channel></rss>");
   });
 
   it("deja intacto un XML que ya está bien formado", () => {
@@ -31,8 +38,8 @@ describe("quitarHtml", () => {
     expect(quitarHtml("<b>Vehículos</b> &amp; más")).toBe("Vehículos & más");
   });
 
-  it("colapsa espacios repetidos", () => {
-    expect(quitarHtml("uno    dos")).toBe("uno dos");
+  it("colapsa espacios repetidos y quita líneas vacías", () => {
+    expect(quitarHtml("uno    dos<br/> <br/>tres")).toBe("uno dos\ntres");
   });
 
   it("regresa cadena vacía cuando no hay texto", () => {
@@ -40,35 +47,49 @@ describe("quitarHtml", () => {
   });
 });
 
-describe("extraerItems", () => {
-  const feed = `<?xml version="1.0"?>
-<rss><channel>
-  <item>
-    <title>Calexico East</title>
-    <description>&lt;b&gt;Peatones&lt;/b&gt;&lt;br/&gt;Vehículos: 10 min</description>
-  </item>
-  <item>
-    <title>Calexico West</title>
-  </item>
-</channel></rss>`;
+describe("extraerItems con la muestra real de Calexico East", () => {
+  const items = extraerItems(muestra);
 
-  it("regresa un elemento por cada <item>", () => {
-    expect(extraerItems(feed)).toHaveLength(2);
+  it("regresa un item por garita", () => {
+    expect(items).toHaveLength(1);
   });
 
   it("toma el título tal cual viene del feed", () => {
-    expect(extraerItems(feed)[0].titulo).toBe("Calexico East");
+    expect(items[0].titulo).toBe("Calexico - East");
   });
 
-  it("convierte la descripción HTML a texto plano", () => {
-    expect(extraerItems(feed)[0].detalle).toBe("Peatones\nVehículos: 10 min");
+  it("separa los tipos de vehículo en renglones", () => {
+    expect(items[0].detalle).toContain("Passenger Vehicles");
+    expect(items[0].detalle).toContain("Sentri Lanes: Lanes Closed");
+    expect(items[0].detalle).toContain("Pedestrian");
   });
 
+  it("no deja etiquetas HTML en el detalle", () => {
+    expect(items[0].detalle).not.toMatch(/[<>]/);
+  });
+});
+
+describe("extraerItems con casos límite", () => {
   it("un item sin descripción regresa detalle vacío, no falla", () => {
-    expect(extraerItems(feed)[1].detalle).toBe("");
+    const xml = "<rss><channel><item><title>Calexico West</title></item></channel></rss>";
+    expect(extraerItems(xml)).toEqual([{ titulo: "Calexico West", detalle: "" }]);
   });
 
-  it("falla de forma visible si el XML no se puede leer", () => {
-    expect(() => extraerItems("<rss><channel><item>")).toThrow();
+  it("feed sin items regresa lista vacía", () => {
+    expect(extraerItems("<rss><channel></channel></rss>")).toEqual([]);
+  });
+
+  it("falla de forma visible si un item no se cierra", () => {
+    expect(() => extraerItems("<rss><channel><item><title>X</title>")).toThrow(
+      "Feed RSS de CBP con formato inesperado",
+    );
+  });
+
+  it("falla de forma visible si falta el canal", () => {
+    expect(() => extraerItems("<rss></rss>")).toThrow("Feed RSS de CBP con formato inesperado");
+  });
+
+  it("falla si un item no tiene título", () => {
+    expect(() => extraerItems("<rss><channel><item></item></channel></rss>")).toThrow("sin título");
   });
 });
