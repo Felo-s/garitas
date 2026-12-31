@@ -19,10 +19,10 @@ Garitas consulta el RSS oficial de CBP por puerto (ver `01-dominio.md`). Hoy la 
 
 ```
 src/domain/tiempos.ts              # Tipos puros: Garita, Carril, TiempoEspera
-src/services/tiempos/
-├── proveedor.ts                   # Interfaz ProveedorTiempos
+src/services/wait-times/
+├── provider.ts                    # Interfaz ProveedorTiempos (WaitTimeProvider)
 ├── cache.ts                       # Última respuesta válida y su hora
-└── adaptadores/
+└── adapters/
     ├── rss-cbp.ts                 # Hoy: RSS de CBP -> modelo de dominio
     └── json-backend.ts            # Después: JSON del backend -> modelo de dominio
 ```
