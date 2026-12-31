@@ -7,6 +7,7 @@ import {
   limpiarXml,
   extraerItems,
   quitarHtml,
+  extraerCarriles,
 } from "../../../src/services/tiempos/adaptadores/rss-cbp";
 
 // Ruta literal relativa a la raíz del repo: Jest se ejecuta desde ahí.
@@ -36,6 +37,12 @@ describe("quitarHtml", () => {
 
   it("quita las etiquetas y decodifica entidades HTML", () => {
     expect(quitarHtml("<b>Vehículos</b> &amp; más")).toBe("Vehículos & más");
+  });
+
+  it("trata los encabezados h4 como líneas separadas", () => {
+    expect(quitarHtml("<h4><b>Pedestrian</b></h4>Maximum Lanes: 4")).toBe(
+      "Pedestrian\nMaximum Lanes: 4",
+    );
   });
 
   it("colapsa espacios repetidos y quita líneas vacías", () => {
@@ -91,5 +98,65 @@ describe("extraerItems con casos límite", () => {
 
   it("falla si un item no tiene título", () => {
     expect(() => extraerItems("<rss><channel><item></item></channel></rss>")).toThrow("sin título");
+  });
+});
+
+describe("extraerCarriles con la muestra con carriles abiertos", () => {
+  const detalle = extraerItems(
+    readFileSync("tests/fixtures/calexico-east-rss-abierto.xml", "utf-8"),
+  )[0].detalle;
+  const carriles = extraerCarriles(detalle);
+
+  it("regresa los 7 carriles del feed, sin Hours, Date ni Maximum Lanes", () => {
+    expect(carriles).toHaveLength(7);
+  });
+
+  it("asigna cada carril a su categoría", () => {
+    expect(carriles[0]).toMatchObject({
+      categoria: "Commercial Vehicles",
+      nombre: "General Lanes",
+    });
+    expect(carriles[3]).toMatchObject({ categoria: "Passenger Vehicles", nombre: "Sentri Lanes" });
+    expect(carriles[6]).toMatchObject({ categoria: "Pedestrian", nombre: "Ready Lanes" });
+  });
+
+  it("lee minutos, carriles abiertos y hora de reporte", () => {
+    expect(carriles[3].estado).toEqual({
+      tipo: "minutos",
+      minutos: 10,
+      carrilesAbiertos: 2,
+      reportadoA: "10:00 am PST",
+    });
+  });
+
+  it("un carril con 45 minutos no se confunde con 5", () => {
+    const general = carriles.find(
+      (c) => c.categoria === "Passenger Vehicles" && c.nombre === "General Lanes",
+    );
+    expect(general?.estado).toMatchObject({ tipo: "minutos", minutos: 45 });
+  });
+
+  it("N/A se reconoce como no aplica, no como cero minutos", () => {
+    expect(carriles[6].estado).toEqual({ tipo: "no_aplica" });
+  });
+});
+
+describe("extraerCarriles con carriles cerrados y casos de error", () => {
+  it("Lanes Closed es cerrado, no 0 minutos", () => {
+    const carriles = extraerCarriles("Passenger Vehicles\nGeneral Lanes: Lanes Closed");
+    expect(carriles[0].estado).toEqual({ tipo: "cerrado" });
+  });
+
+  it("0 min delay es un dato válido de cero minutos", () => {
+    const carriles = extraerCarriles(
+      "Pedestrian\nGeneral Lanes: At 10:00 am PST 0 min delay 1 lane(s) open",
+    );
+    expect(carriles[0].estado).toMatchObject({ tipo: "minutos", minutos: 0 });
+  });
+
+  it("un estado desconocido falla de forma visible", () => {
+    expect(() => extraerCarriles("Pedestrian\nGeneral Lanes: fuera de servicio")).toThrow(
+      "Estado de carril no reconocido",
+    );
   });
 });

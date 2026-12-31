@@ -28,7 +28,7 @@ export function limpiarXml(xml: string): string {
 
 // Convierte el HTML de la descripción en texto con un renglón por línea.
 export function quitarHtml(texto: string): string {
-  const conSaltos = texto.replace(/<br\s*\/?>/gi, "\n");
+  const conSaltos = texto.replace(/<br\s*\/?>/gi, "\n").replace(/<\/?h\d[^>]*>/gi, "\n");
   const sinEtiquetas = conSaltos.replace(/<[^>]+>/g, " ");
   return decodificarEntidades(sinEtiquetas)
     .split("\n")
@@ -60,4 +60,64 @@ export function extraerItems(xml: string): ItemRss[] {
     });
   }
   return items;
+}
+
+// Estado de un carril tal como lo reporta CBP. "Cerrado" no es 0 minutos.
+export type EstadoCarril =
+  | { tipo: "minutos"; minutos: number; carrilesAbiertos: number; reportadoA: string }
+  | { tipo: "cerrado" }
+  | { tipo: "no_aplica" };
+
+export interface CarrilRss {
+  categoria: string;
+  nombre: string;
+  estado: EstadoCarril;
+}
+
+// Claves del detalle que no son carriles.
+const CLAVES_NO_CARRIL = new Set(["Hours", "Date", "Maximum Lanes"]);
+
+function leerEstado(valor: string): EstadoCarril {
+  const conMinutos = valor.match(
+    /At (\d{1,2}:\d{2} [ap]m [A-Z]{2,4}) (\d+) min delay (\d+) lane\(s\) open/,
+  );
+  if (conMinutos) {
+    return {
+      tipo: "minutos",
+      reportadoA: conMinutos[1],
+      minutos: Number(conMinutos[2]),
+      carrilesAbiertos: Number(conMinutos[3]),
+    };
+  }
+  if (/^Lanes Closed$/.test(valor)) {
+    return { tipo: "cerrado" };
+  }
+  if (/^N\/A$/.test(valor)) {
+    return { tipo: "no_aplica" };
+  }
+  throw new Error(`Estado de carril no reconocido: "${valor}"`);
+}
+
+// Convierte el detalle de texto (salida de quitarHtml) en carriles con su estado.
+// Las líneas sin ":" son encabezados de categoría (Passenger Vehicles, etc.).
+export function extraerCarriles(detalle: string): CarrilRss[] {
+  const carriles: CarrilRss[] = [];
+  let categoria = "";
+  for (const linea of detalle.split("\n")) {
+    const separador = linea.indexOf(":");
+    if (separador === -1) {
+      categoria = linea;
+      continue;
+    }
+    const clave = linea.slice(0, separador).trim();
+    if (CLAVES_NO_CARRIL.has(clave)) {
+      continue;
+    }
+    carriles.push({
+      categoria,
+      nombre: clave,
+      estado: leerEstado(linea.slice(separador + 1).trim()),
+    });
+  }
+  return carriles;
 }
