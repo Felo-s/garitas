@@ -11,12 +11,12 @@
     "test": "echo \"Pruebas pendientes: se agregarán con el parser del RSS\" && exit 0"
   },
   "devDependencies": {
-    "@eslint/js": "^10.0.1",
-    "eslint": "^10.17.0",
-    "lefthook": "^2.3.3",
-    "eslint-plugin-security": "^4.2.1",
+    "@eslint/js": "^9.39.5",
+    "eslint": "^9.39.5",
+    "eslint-plugin-security": "^3.0.1",
+    "lefthook": "^1.13.6",
     "prettier": "^3.0.0",
-    "typescript": "^7.1.2",
+    "typescript": "^5.9.3",
     "typescript-eslint": "^8.0.0"
   }
 }
