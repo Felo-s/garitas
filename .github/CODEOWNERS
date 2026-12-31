@@ -1,0 +1,13 @@
+# Revisión obligatoria por dueño de código. Los cambios en estas rutas
+# requieren aprobación antes de mergear.
+
+# Por defecto, todo el repositorio.
+*                   @Felo-s
+
+# Servicios de CBP, parser del RSS y publicidad: revisión extra.
+/src/services/      @Felo-s
+/src/ads/           @Felo-s
+
+# CI, hooks y configuración de seguridad.
+/.github/           @Felo-s
+/lefthook.yml       @Felo-s
