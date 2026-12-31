@@ -15,12 +15,12 @@
     "pre-commit": "npm run check:commit"
   },
   "devDependencies": {
-    "@eslint/js": "^9.0.0",
-    "eslint": "^9.0.0",
-    "eslint-plugin-security": "^3.0.0",
-    "lefthook": "^1.6.0",
+    "@eslint/js": "^9.39.5",
+    "eslint": "^9.39.5",
+    "eslint-plugin-security": "^3.0.1",
+    "lefthook": "^1.13.6",
     "prettier": "^3.0.0",
-    "typescript": "^5.4.0",
+    "typescript": "^5.9.3",
     "typescript-eslint": "^8.0.0"
   }
 }
