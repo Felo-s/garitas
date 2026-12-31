@@ -8,7 +8,11 @@
     "format": "prettier --write .",
     "format:check": "prettier --check .",
     "typecheck": "tsc --noEmit",
-    "test": "echo \"Pruebas pendientes: se agregarán con el parser del RSS\" && exit 0"
+    "test": "echo \"Pruebas pendientes: se agregarán con el parser del RSS\" && exit 0",
+    "validate:commit": "npm run lint && npm run format:check && npm run typecheck && npm test && npm run check:commit",
+    "hooks:install": "lefthook install",
+    "check:commit": "lefthook run pre-commit",
+    "pre-commit": "npm run check:commit"
   },
   "devDependencies": {
     "@eslint/js": "^9.39.5",
