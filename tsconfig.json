@@ -14,5 +14,6 @@
     "noEmit": true,
     "resolveJsonModule": true
   },
-  "include": ["src", "tests", "App.tsx", "index.ts"]
+  "include": ["src", "tests", "App.tsx", "index.ts"],
+  "extends": "expo/tsconfig.base"
 }
