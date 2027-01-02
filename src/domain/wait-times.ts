@@ -57,3 +57,26 @@ export function describeLaneStatus(status: LaneStatus): LaneLabel {
       return { primary: "Sin información" };
   }
 }
+
+// Text read by screen readers for one lane (US-06). It repeats what the
+// screen shows, so a lane without data is never read as 0 minutes.
+export function describeLaneAccessibility(portName: string, lane: Lane): string {
+  const status = lane.status;
+  const value =
+    status.kind === "minutes"
+      ? `${status.minutes} ${status.minutes === 1 ? "minuto" : "minutos"}`
+      : status.kind === "closed"
+        ? "cerrada"
+        : status.kind === "pending"
+          ? "actualización pendiente"
+          : "sin información";
+  return `${portName}, ${lane.category} ${lane.name}: ${value}`;
+}
+
+// Local hour of the last successful refresh on this device, as HH:MM.
+// Kept apart from the CBP update time, which is the feed's own clock.
+export function formatLocalTime(date: Date): string {
+  const hours = String(date.getHours()).padStart(2, "0");
+  const minutes = String(date.getMinutes()).padStart(2, "0");
+  return `${hours}:${minutes}`;
+}
