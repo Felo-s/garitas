@@ -147,6 +147,19 @@ describe("parseLanes with closed lanes and error cases", () => {
     expect(lanes[0].status).toMatchObject({ kind: "minutes", minutes: 0 });
   });
 
+  it("reads the Midnight and Noon times the feed uses", () => {
+    const lanes = parseLanes(
+      "Passenger Vehicles\nGeneral Lanes: At Midnight PST 45 min delay 2 lane(s) open\nSENTRI: At Noon PST 10 min delay 1 lane(s) open",
+    );
+    expect(lanes[0].status).toEqual({
+      kind: "minutes",
+      reportedAt: "Midnight PST",
+      minutes: 45,
+      openLanes: 2,
+    });
+    expect(lanes[1].status).toMatchObject({ kind: "minutes", reportedAt: "Noon PST", minutes: 10 });
+  });
+
   it("an unknown status fails visibly", () => {
     expect(() => parseLanes("Pedestrian\nGeneral Lanes: out of service")).toThrow(
       "Unrecognized lane status",

@@ -100,8 +100,9 @@ export function parseLanes(detail: string): ParsedLane[] {
 }
 
 function readStatus(value: string): LaneStatus {
+  // CBP writes "Midnight" and "Noon" instead of a clock time at those hours.
   const withMinutes = value.match(
-    /At (\d{1,2}:\d{2} [ap]m [A-Z]{2,4}) (\d+) min delay (\d+) lane\(s\) open/,
+    /At ((?:\d{1,2}:\d{2} [ap]m|Midnight|Noon) [A-Z]{2,4}) (\d+) min delay (\d+) lane\(s\) open/,
   );
   if (withMinutes) {
     return {
