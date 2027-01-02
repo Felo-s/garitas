@@ -4,6 +4,7 @@
 export type LaneStatus =
   | { kind: "minutes"; minutes: number; openLanes: number }
   | { kind: "closed" }
+  | { kind: "pending" }
   | { kind: "no-data" };
 
 export interface Lane {
@@ -50,6 +51,8 @@ export function describeLaneStatus(status: LaneStatus): LaneLabel {
       };
     case "closed":
       return { primary: "Cerrada" };
+    case "pending":
+      return { primary: "Actualización pendiente" };
     case "no-data":
       return { primary: "Sin información" };
   }

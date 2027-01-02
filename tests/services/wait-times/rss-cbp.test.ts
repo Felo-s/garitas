@@ -129,9 +129,9 @@ describe("parseLanes with the open-lanes sample", () => {
     expect(general?.status).toMatchObject({ kind: "minutes", minutes: 45 });
   });
 
-  it("reads Update Pending as no data, not as zero minutes", () => {
+  it("reads Update Pending as pending, not as zero minutes", () => {
     const lanes = parseLanes("Pedestrian\nGeneral Lanes: Update Pending");
-    expect(lanes[0].status).toEqual({ kind: "not-applicable" });
+    expect(lanes[0].status).toEqual({ kind: "pending" });
   });
 
   it("reads N/A as not applicable, not as zero minutes", () => {
@@ -158,11 +158,15 @@ describe("parseLanes with closed lanes and error cases", () => {
     );
     expect(lanes[0].status).toEqual({
       kind: "minutes",
-      reportedAt: "Midnight PST",
+      reportedAt: "Medianoche PST",
       minutes: 45,
       openLanes: 2,
     });
-    expect(lanes[1].status).toMatchObject({ kind: "minutes", reportedAt: "Noon PST", minutes: 10 });
+    expect(lanes[1].status).toMatchObject({
+      kind: "minutes",
+      reportedAt: "Mediodía PST",
+      minutes: 10,
+    });
   });
 
   it("an unknown status fails visibly", () => {
