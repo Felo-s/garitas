@@ -5,7 +5,7 @@
 import { useColorScheme } from "react-native";
 
 export const spacing = { xs: 4, sm: 8, md: 16, lg: 24 } as const;
-export const radius = { md: 12 } as const;
+export const radius = { md: 12, lg: 16 } as const;
 
 // Type scale: few sizes, and components use these instead of fixed pixels
 // for text that must follow the system text size (US-06).

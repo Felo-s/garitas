@@ -43,12 +43,17 @@ function groupByCategory(lanes: Lane[]): [string, Lane[]][] {
 const styles = StyleSheet.create({
   card: {
     borderWidth: StyleSheet.hairlineWidth,
-    borderRadius: radius.md,
-    padding: spacing.md,
+    borderRadius: radius.lg,
+    padding: spacing.lg,
     gap: spacing.sm,
+    shadowColor: "#000000",
+    shadowOpacity: 0.06,
+    shadowRadius: 12,
+    shadowOffset: { width: 0, height: 4 },
+    elevation: 2,
   },
-  portName: { fontSize: typeScale.portName, fontWeight: "600" },
+  portName: { fontSize: typeScale.portName, fontWeight: "600", letterSpacing: 0.2 },
   updated: { fontSize: typeScale.caption },
-  category: { gap: spacing.sm, marginTop: spacing.sm },
+  category: { gap: spacing.sm, marginTop: spacing.md },
   categoryName: { fontSize: typeScale.caption, fontWeight: "500" },
 });
