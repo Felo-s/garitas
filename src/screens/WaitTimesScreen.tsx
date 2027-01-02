@@ -93,15 +93,15 @@ export default function WaitTimesScreen() {
         <RefreshControl refreshing={busy} onRefresh={refresh} tintColor={palette.accent} />
       }
     >
-      {state.ports.map((port) => (
-        <PortCard key={port.number} port={port} />
-      ))}
-      <RefreshButton onPress={refresh} busy={busy} />
       {refreshedAt ? (
         <Text style={[styles.updated, styles.center2, { color: palette.textSecondary }]}>
           Actualizado en tu dispositivo a las {formatLocalTime(refreshedAt)}
         </Text>
       ) : null}
+      {state.ports.map((port) => (
+        <PortCard key={port.number} port={port} />
+      ))}
+      <RefreshButton onPress={refresh} busy={busy} />
     </ScrollView>
   );
 }
