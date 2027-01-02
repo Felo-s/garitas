@@ -12,7 +12,7 @@ import {
   Text,
   View,
 } from "react-native";
-import { lastKnownUpdates } from "../domain/wait-times";
+import { formatLocalTime, lastKnownUpdates } from "../domain/wait-times";
 import type { LastKnownUpdate, Port } from "../domain/wait-times";
 import { FeedFailure, loadPorts } from "../services/wait-times/load-ports";
 import { getCapture } from "../services/telemetry/sentry";
@@ -31,6 +31,7 @@ export default function WaitTimesScreen() {
   const palette = usePalette();
   const [state, setState] = useState<ScreenState>({ kind: "loading" });
   const [busy, setBusy] = useState(false);
+  const [refreshedAt, setRefreshedAt] = useState<Date | null>(null);
   const lastPorts = useRef<Port[] | null>(null);
   const mounted = useRef(true);
 
@@ -39,7 +40,10 @@ export default function WaitTimesScreen() {
     loadPorts()
       .then((ports) => {
         lastPorts.current = ports;
-        if (mounted.current) setState({ kind: "ready", ports });
+        if (mounted.current) {
+          setState({ kind: "ready", ports });
+          setRefreshedAt(new Date());
+        }
       })
       .catch((error: unknown) => {
         reportFailure(toFailure(error), getCapture());
@@ -93,6 +97,11 @@ export default function WaitTimesScreen() {
         <PortCard key={port.number} port={port} />
       ))}
       <RefreshButton onPress={refresh} busy={busy} />
+      {refreshedAt ? (
+        <Text style={[styles.updated, styles.center2, { color: palette.textSecondary }]}>
+          Actualizado en tu dispositivo a las {formatLocalTime(refreshedAt)}
+        </Text>
+      ) : null}
     </ScrollView>
   );
 }
@@ -108,6 +117,7 @@ const styles = StyleSheet.create({
   content: { padding: spacing.md, gap: spacing.lg },
   notice: { fontSize: typeScale.title, fontWeight: "600" },
   updated: { fontSize: typeScale.caption },
+  center2: { textAlign: "center" },
 });
 
 function toFailure(error: unknown): Failure {

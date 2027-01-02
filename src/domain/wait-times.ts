@@ -72,3 +72,11 @@ export function describeLaneAccessibility(portName: string, lane: Lane): string 
           : "sin información";
   return `${portName}, ${lane.category} ${lane.name}: ${value}`;
 }
+
+// Local hour of the last successful refresh on this device, as HH:MM.
+// Kept apart from the CBP update time, which is the feed's own clock.
+export function formatLocalTime(date: Date): string {
+  const hours = String(date.getHours()).padStart(2, "0");
+  const minutes = String(date.getMinutes()).padStart(2, "0");
+  return `${hours}:${minutes}`;
+}
