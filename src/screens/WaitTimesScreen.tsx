@@ -7,6 +7,8 @@ import { ActivityIndicator, ScrollView, StyleSheet, Text, View } from "react-nat
 import { describeLaneStatus, lastKnownUpdates } from "../domain/wait-times";
 import type { Lane, LastKnownUpdate, Port } from "../domain/wait-times";
 import { loadPorts } from "../services/wait-times/load-ports";
+import { getCapture } from "../services/telemetry/sentry";
+import { reportFailure } from "../services/telemetry/report-failure";
 
 type ScreenState =
   | { kind: "loading" }
@@ -24,7 +26,11 @@ export default function WaitTimesScreen() {
         lastPorts.current = ports;
         if (active) setState({ kind: "ready", ports });
       })
-      .catch(() => {
+      .catch((error: unknown) => {
+        reportFailure(
+          { area: "feed", error: error instanceof Error ? error : new Error(String(error)) },
+          getCapture(),
+        );
         const previous = lastPorts.current;
         const lastKnown = previous === null ? [] : lastKnownUpdates(previous);
         if (active) setState({ kind: "unavailable", lastKnown });

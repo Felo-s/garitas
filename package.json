@@ -20,6 +20,7 @@
   "devDependencies": {
     "@eslint/js": "^10.0.1",
     "@types/jest": "^30.0.0",
+    "@types/react": "~19.3.0",
     "eslint": "^10.17.0",
     "eslint-plugin-security": "^4.2.1",
     "jest": "^30.5.2",
@@ -27,11 +28,11 @@
     "prettier": "^3.0.0",
     "ts-jest": "^29.4.16",
     "typescript": "^5.9.3",
-    "typescript-eslint": "^8.0.0",
-    "@types/react": "~19.3.0"
+    "typescript-eslint": "^8.0.0"
   },
   "main": "index.ts",
   "dependencies": {
+    "@sentry/react-native": "^8.41.0",
     "expo": "~58.1.5",
     "expo-status-bar": "~58.0.6",
     "react": "19.3.0",
