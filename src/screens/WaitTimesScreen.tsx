@@ -1,25 +1,33 @@
-// Screen for US-01: wait times per port, with their lanes.
-// Shows a visible notice when the feeds fail; never shows invented times.
+// Screen for US-01 and US-02: wait times per port, with their lanes.
+// When the feeds fail, shows a visible notice and the last known CBP update
+// time; never shows invented or stale minutes.
 
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { ActivityIndicator, ScrollView, StyleSheet, Text, View } from "react-native";
-import { describeLaneStatus } from "../domain/wait-times";
-import type { Lane, Port } from "../domain/wait-times";
+import { describeLaneStatus, lastKnownUpdates } from "../domain/wait-times";
+import type { Lane, LastKnownUpdate, Port } from "../domain/wait-times";
 import { loadPorts } from "../services/wait-times/load-ports";
 
-type ScreenState = { kind: "loading" } | { kind: "ready"; ports: Port[] } | { kind: "unavailable" };
+type ScreenState =
+  | { kind: "loading" }
+  | { kind: "ready"; ports: Port[] }
+  | { kind: "unavailable"; lastKnown: LastKnownUpdate[] };
 
 export default function WaitTimesScreen() {
   const [state, setState] = useState<ScreenState>({ kind: "loading" });
+  const lastPorts = useRef<Port[] | null>(null);
 
   useEffect(() => {
     let active = true;
     loadPorts()
       .then((ports) => {
+        lastPorts.current = ports;
         if (active) setState({ kind: "ready", ports });
       })
       .catch(() => {
-        if (active) setState({ kind: "unavailable" });
+        const previous = lastPorts.current;
+        const lastKnown = previous === null ? [] : lastKnownUpdates(previous);
+        if (active) setState({ kind: "unavailable", lastKnown });
       });
     return () => {
       active = false;
@@ -38,6 +46,11 @@ export default function WaitTimesScreen() {
     return (
       <View style={styles.center}>
         <Text style={styles.notice}>Datos no disponibles</Text>
+        {state.lastKnown.map((update) => (
+          <Text key={update.portName} style={styles.updated}>
+            {update.portName}, última hora de CBP: {update.reportedAt}
+          </Text>
+        ))}
       </View>
     );
   }

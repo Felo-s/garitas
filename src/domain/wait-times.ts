@@ -25,6 +25,19 @@ export interface LaneLabel {
   secondary?: string;
 }
 
+export interface LastKnownUpdate {
+  portName: string;
+  reportedAt: string;
+}
+
+// Update times from earlier data, shown when the feeds fail (US-02).
+// Only times are kept, never minutes: old minutes would look current.
+export function lastKnownUpdates(ports: Port[]): LastKnownUpdate[] {
+  return ports.flatMap((port) =>
+    port.reportedAt === undefined ? [] : [{ portName: port.name, reportedAt: port.reportedAt }],
+  );
+}
+
 // How a lane is shown to the person. A closed lane is never shown as minutes,
 // and a lane without data is never shown as 0.
 export function describeLaneStatus(status: LaneStatus): LaneLabel {

@@ -1,6 +1,27 @@
 // Tests for how a lane status is shown to the person (US-01).
 
-import { describeLaneStatus } from "../../src/domain/wait-times";
+import { describeLaneStatus, lastKnownUpdates } from "../../src/domain/wait-times";
+import type { Port } from "../../src/domain/wait-times";
+
+describe("lastKnownUpdates", () => {
+  const east: Port = {
+    number: "250301",
+    name: "Calexico East",
+    lanes: [],
+    reportedAt: "10:00 am PST",
+  };
+  const west: Port = { number: "250302", name: "Calexico West", lanes: [] };
+
+  it("keeps the CBP update time of each port that reported one (US-02)", () => {
+    expect(lastKnownUpdates([east, west])).toEqual([
+      { portName: "Calexico East", reportedAt: "10:00 am PST" },
+    ]);
+  });
+
+  it("returns nothing when no port has an update time (US-02)", () => {
+    expect(lastKnownUpdates([west])).toEqual([]);
+  });
+});
 
 describe("describeLaneStatus", () => {
   it("shows minutes and open lanes", () => {
