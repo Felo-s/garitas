@@ -4,7 +4,14 @@
 // on screen while an update runs.
 
 import { useCallback, useEffect, useRef, useState } from "react";
-import { ActivityIndicator, ScrollView, StyleSheet, Text, View } from "react-native";
+import {
+  ActivityIndicator,
+  RefreshControl,
+  ScrollView,
+  StyleSheet,
+  Text,
+  View,
+} from "react-native";
 import { lastKnownUpdates } from "../domain/wait-times";
 import type { LastKnownUpdate, Port } from "../domain/wait-times";
 import { FeedFailure, loadPorts } from "../services/wait-times/load-ports";
@@ -76,11 +83,16 @@ export default function WaitTimesScreen() {
   }
 
   return (
-    <ScrollView contentContainerStyle={[styles.content, { backgroundColor: palette.background }]}>
-      <RefreshButton onPress={refresh} busy={busy} />
+    <ScrollView
+      contentContainerStyle={[styles.content, { backgroundColor: palette.background }]}
+      refreshControl={
+        <RefreshControl refreshing={busy} onRefresh={refresh} tintColor={palette.accent} />
+      }
+    >
       {state.ports.map((port) => (
         <PortCard key={port.number} port={port} />
       ))}
+      <RefreshButton onPress={refresh} busy={busy} />
     </ScrollView>
   );
 }

@@ -2,7 +2,7 @@
 // indicator while updating; the last visible times stay on screen.
 
 import { ActivityIndicator, Pressable, StyleSheet, Text } from "react-native";
-import { radius, spacing, typeScale, usePalette } from "../design/tokens";
+import { spacing, typeScale, usePalette } from "../design/tokens";
 
 export function RefreshButton({ onPress, busy }: { onPress: () => void; busy: boolean }) {
   const palette = usePalette();
@@ -13,10 +13,7 @@ export function RefreshButton({ onPress, busy }: { onPress: () => void; busy: bo
       accessibilityRole="button"
       accessibilityLabel="Actualizar tiempos"
       accessibilityState={{ busy, disabled: busy }}
-      style={({ pressed }) => [
-        styles.button,
-        { borderColor: palette.accent, opacity: pressed ? 0.7 : 1 },
-      ]}
+      style={({ pressed }) => [styles.button, { opacity: pressed ? 0.6 : 1 }]}
     >
       {busy ? <ActivityIndicator color={palette.accent} /> : null}
       <Text style={[styles.label, { color: palette.accent }]}>
@@ -28,14 +25,13 @@ export function RefreshButton({ onPress, busy }: { onPress: () => void; busy: bo
 
 const styles = StyleSheet.create({
   button: {
-    minHeight: 48,
+    minHeight: 44,
     flexDirection: "row",
     alignItems: "center",
     justifyContent: "center",
     gap: spacing.sm,
-    paddingHorizontal: spacing.lg,
-    borderWidth: 1,
-    borderRadius: radius.md,
+    alignSelf: "center",
+    paddingHorizontal: spacing.md,
   },
-  label: { fontSize: typeScale.body, fontWeight: "600" },
+  label: { fontSize: typeScale.caption, fontWeight: "500" },
 });
