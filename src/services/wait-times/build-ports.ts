@@ -54,6 +54,8 @@ function toDomainStatus(status: ReturnType<typeof parseLanes>[number]["status"])
       return { kind: "minutes", minutes: status.minutes, openLanes: status.openLanes };
     case "closed":
       return { kind: "closed" };
+    case "pending":
+      return { kind: "pending" };
     case "not-applicable":
       return { kind: "no-data" };
   }

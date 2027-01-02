@@ -49,6 +49,10 @@ describe("describeLaneStatus", () => {
     expect(describeLaneStatus({ kind: "closed" })).toEqual({ primary: "Cerrada" });
   });
 
+  it("shows a pending lane as Actualización pendiente, never as 0", () => {
+    expect(describeLaneStatus({ kind: "pending" })).toEqual({ primary: "Actualización pendiente" });
+  });
+
   it("shows a lane without data as Sin información, never as 0", () => {
     expect(describeLaneStatus({ kind: "no-data" })).toEqual({ primary: "Sin información" });
   });

@@ -8,6 +8,7 @@ export interface FeedItem {
 export type LaneStatus =
   | { kind: "minutes"; minutes: number; openLanes: number; reportedAt: string }
   | { kind: "closed" }
+  | { kind: "pending" }
   | { kind: "not-applicable" };
 
 export interface ParsedLane {
@@ -99,20 +100,30 @@ export function parseLanes(detail: string): ParsedLane[] {
   return lanes;
 }
 
+// CBP writes "Midnight" and "Noon" in English; the app shows them in Spanish.
+function translateTime(text: string): string {
+  return text.replace("Midnight", "Medianoche").replace("Noon", "Mediodía");
+}
+
 function readStatus(value: string): LaneStatus {
+  // CBP writes "Midnight" and "Noon" instead of a clock time at those hours.
   const withMinutes = value.match(
-    /At (\d{1,2}:\d{2} [ap]m [A-Z]{2,4}) (\d+) min delay (\d+) lane\(s\) open/,
+    /At ((?:\d{1,2}:\d{2} [ap]m|Midnight|Noon) [A-Z]{2,4}) (\d+) min delay (\d+) lane\(s\) open/,
   );
   if (withMinutes) {
     return {
       kind: "minutes",
-      reportedAt: withMinutes[1],
+      reportedAt: translateTime(withMinutes[1]),
       minutes: Number(withMinutes[2]),
       openLanes: Number(withMinutes[3]),
     };
   }
   if (/^Lanes Closed$/.test(value)) {
     return { kind: "closed" };
+  }
+  // CBP has not published this lane's wait yet.
+  if (/^Update Pending$/.test(value)) {
+    return { kind: "pending" };
   }
   if (/^N\/A$/.test(value)) {
     return { kind: "not-applicable" };
