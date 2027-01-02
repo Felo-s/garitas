@@ -68,6 +68,7 @@ export default function WaitTimesScreen() {
     return (
       <View style={styles.center}>
         <ActivityIndicator color={palette.accent} />
+        <Text style={[styles.updated, { color: palette.textSecondary }]}>Cargando tiempos…</Text>
       </View>
     );
   }
@@ -75,7 +76,9 @@ export default function WaitTimesScreen() {
   if (state.kind === "unavailable") {
     return (
       <View style={styles.center}>
-        <Text style={[styles.notice, { color: palette.alert }]}>Datos no disponibles</Text>
+        <Text accessibilityRole="alert" style={[styles.notice, { color: palette.alert }]}>
+          Datos no disponibles
+        </Text>
         {state.lastKnown.map((update) => (
           <Text key={update.portName} style={[styles.updated, { color: palette.textSecondary }]}>
             {update.portName}, última hora de CBP: {update.reportedAt}
@@ -94,7 +97,10 @@ export default function WaitTimesScreen() {
       }
     >
       {refreshedAt ? (
-        <Text style={[styles.updated, styles.center2, { color: palette.textSecondary }]}>
+        <Text
+          accessibilityLiveRegion="polite"
+          style={[styles.updated, styles.center2, { color: palette.textSecondary }]}
+        >
           Actualizado en tu dispositivo a las {formatLocalTime(refreshedAt)}
         </Text>
       ) : null}
