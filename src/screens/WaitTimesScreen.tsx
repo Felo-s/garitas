@@ -6,9 +6,10 @@ import { useEffect, useRef, useState } from "react";
 import { ActivityIndicator, ScrollView, StyleSheet, Text, View } from "react-native";
 import { describeLaneStatus, lastKnownUpdates } from "../domain/wait-times";
 import type { Lane, LastKnownUpdate, Port } from "../domain/wait-times";
-import { loadPorts } from "../services/wait-times/load-ports";
+import { FeedFailure, loadPorts } from "../services/wait-times/load-ports";
 import { getCapture } from "../services/telemetry/sentry";
 import { reportFailure } from "../services/telemetry/report-failure";
+import type { Failure } from "../services/telemetry/report-failure";
 
 type ScreenState =
   | { kind: "loading" }
@@ -27,10 +28,7 @@ export default function WaitTimesScreen() {
         if (active) setState({ kind: "ready", ports });
       })
       .catch((error: unknown) => {
-        reportFailure(
-          { area: "feed", error: error instanceof Error ? error : new Error(String(error)) },
-          getCapture(),
-        );
+        reportFailure(toFailure(error), getCapture());
         const previous = lastPorts.current;
         const lastKnown = previous === null ? [] : lastKnownUpdates(previous);
         if (active) setState({ kind: "unavailable", lastKnown });
@@ -129,3 +127,10 @@ const styles = StyleSheet.create({
   primary: { fontSize: 20, fontWeight: "700", color: "#1A1A1A" },
   secondary: { fontSize: 13, color: "#555555" },
 });
+
+function toFailure(error: unknown): Failure {
+  if (error instanceof FeedFailure) {
+    return { area: error.area, port: error.port, error };
+  }
+  return { area: "screen", error: error instanceof Error ? error : new Error(String(error)) };
+}
