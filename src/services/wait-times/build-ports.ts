@@ -1,12 +1,23 @@
 // Maps the CBP feed to domain Ports with their Lanes (US-01).
-// Feed names stay as the feed sends them (e.g. "Sentri Lanes"); the mapping to
-// domain categories is a pending product decision (see docs/).
+// Names are shown in Spanish, following docs/01-dominio.md. SENTRI and Ready
+// keep their official program names.
 
 import type { Lane, LaneStatus, Port } from "../../domain/wait-times";
 import { parseItems, parseLanes } from "./adapters/rss-cbp";
 
 // Commercial trucks are out of scope for the product: their lanes are not shown.
 const OUT_OF_SCOPE_CATEGORIES = new Set(["Commercial Vehicles"]);
+
+const CATEGORY_NAMES = new Map<string, string>([
+  ["Passenger Vehicles", "Vehículos"],
+  ["Pedestrian", "Peatones"],
+]);
+
+const LANE_NAMES = new Map<string, string>([
+  ["General Lanes", "General"],
+  ["Sentri Lanes", "SENTRI"],
+  ["Ready Lanes", "Ready"],
+]);
 
 const PORTS_BY_FEED_TITLE = new Map<string, { number: string; name: string }>([
   ["Calexico - East", { number: "250301", name: "Calexico East" }],
@@ -24,8 +35,8 @@ export function buildPorts(xml: string): Port[] {
       (lane) => !OUT_OF_SCOPE_CATEGORIES.has(lane.category),
     );
     const lanes: Lane[] = parsed.map((lane) => ({
-      category: lane.category,
-      name: lane.name,
+      category: CATEGORY_NAMES.get(lane.category) ?? lane.category,
+      name: LANE_NAMES.get(lane.name) ?? lane.name,
       status: toDomainStatus(lane.status),
     }));
 
