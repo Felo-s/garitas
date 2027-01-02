@@ -129,6 +129,11 @@ describe("parseLanes with the open-lanes sample", () => {
     expect(general?.status).toMatchObject({ kind: "minutes", minutes: 45 });
   });
 
+  it("reads Update Pending as no data, not as zero minutes", () => {
+    const lanes = parseLanes("Pedestrian\nGeneral Lanes: Update Pending");
+    expect(lanes[0].status).toEqual({ kind: "not-applicable" });
+  });
+
   it("reads N/A as not applicable, not as zero minutes", () => {
     expect(lanes[6].status).toEqual({ kind: "not-applicable" });
   });

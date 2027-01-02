@@ -115,7 +115,8 @@ function readStatus(value: string): LaneStatus {
   if (/^Lanes Closed$/.test(value)) {
     return { kind: "closed" };
   }
-  if (/^N\/A$/.test(value)) {
+  // "Update Pending" means CBP has no data for this lane yet: same as no data.
+  if (/^(N\/A|Update Pending)$/.test(value)) {
     return { kind: "not-applicable" };
   }
   throw new Error(`Unrecognized lane status: "${value}"`);
